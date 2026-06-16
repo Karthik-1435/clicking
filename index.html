@@ -1,610 +1,619 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Milky Way • Wormholes • Black Holes</title>
-  <style>
-    body {
-      margin: 0;
-      overflow: hidden;
-      background-color: #0a0a1a;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    #info {
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      color: rgba(255, 255, 255, 0.7);
-      background: rgba(10, 10, 30, 0.6);
-      backdrop-filter: blur(4px);
-      padding: 12px 24px;
-      border-radius: 40px;
-      border-left: 4px solid #ffaa44;
-      box-shadow: 0 0 40px rgba(255, 170, 68, 0.2);
-      pointer-events: none;
-      z-index: 10;
-      font-weight: 300;
-      letter-spacing: 1px;
-    }
-    #info h1 {
-      margin: 0;
-      font-size: 1.6rem;
-      font-weight: 400;
-      background: linear-gradient(135deg, #f9d976, #f39c6d, #b85b9e);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      text-shadow: 0 0 30px rgba(255, 200, 100, 0.3);
-    }
-    #info span {
-      font-size: 0.9rem;
-      color: #aac8ff;
-      -webkit-text-fill-color: #aac8ff;
-      background: none;
-      margin-left: 12px;
-    }
-    #controls-hint {
-      position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: rgba(200, 220, 255, 0.4);
-      background: rgba(0, 0, 0, 0.3);
-      padding: 8px 20px;
-      border-radius: 40px;
-      font-size: 0.8rem;
-      backdrop-filter: blur(2px);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      letter-spacing: 1px;
-      z-index: 10;
-      pointer-events: none;
-      white-space: nowrap;
-    }
-    @media (max-width: 600px) {
-      #info { top: 12px; left: 12px; padding: 8px 16px; }
-      #info h1 { font-size: 1.2rem; }
-      #info span { font-size: 0.7rem; margin-left: 6px; }
-      #controls-hint { bottom: 16px; font-size: 0.6rem; padding: 4px 12px; }
-    }
-    canvas {
-      display: block;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cycle Rush · Bike Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0d12;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            padding: 1rem;
+        }
+
+        .game-wrapper {
+            background: linear-gradient(145deg, #161b24, #1f2632);
+            border-radius: 3rem;
+            padding: 2rem 2.5rem 2.5rem 2.5rem;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 180, 40, 0.2);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid rgba(255, 180, 40, 0.2);
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+        }
+
+        .game-title {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f5c542, #ff8c00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .game-title i {
+            font-size: 2rem;
+            color: #ff8c00;
+            background: rgba(255, 140, 0, 0.12);
+            padding: 0.2rem 0.7rem;
+            border-radius: 40px;
+        }
+
+        .score-board {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: #10151e;
+            padding: 0.3rem 1.2rem 0.3rem 1.2rem;
+            border-radius: 60px;
+            border: 1px solid #2d3648;
+        }
+
+        .score-board span {
+            color: #d0d9e6;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .score-board .value {
+            color: #ffb347;
+            font-weight: 700;
+            font-size: 1.3rem;
+            min-width: 2.5rem;
+            text-align: center;
+        }
+
+        /* canvas container */
+        .canvas-container {
+            background: #0b0f16;
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8), 0 0 0 1px #2d3648;
+            position: relative;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 600 / 400;
+            background: #141b24;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .game-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            gap: 0.8rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #1f2633;
+            border: 1px solid #36404f;
+            color: #d0d9e6;
+            padding: 0.6rem 1.6rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            transition: 0.2s;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+            letter-spacing: 0.3px;
+        }
+
+        .btn i {
+            color: #ffb347;
+        }
+
+        .btn-primary {
+            background: #ff8c00;
+            border: 1px solid #ff8c00;
+            color: #0b0d10;
+            box-shadow: 0 0 20px #ff8c0030;
+        }
+
+        .btn-primary i {
+            color: #0b0d10;
+        }
+
+        .btn-primary:hover {
+            background: #ffa233;
+            transform: scale(1.02);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #ff8c0060;
+        }
+
+        .btn-outline:hover {
+            background: #ff8c0010;
+            border-color: #ff8c00;
+        }
+
+        .key-hint {
+            color: #7c879b;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #131a24;
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid #28303f;
+        }
+
+        .key-hint kbd {
+            background: #1f2633;
+            padding: 0.1rem 0.7rem;
+            border-radius: 10px;
+            border: 1px solid #3e4a5c;
+            font-weight: 700;
+            color: #ffb347;
+        }
+
+        .game-status {
+            color: #b0bac9;
+            font-size: 0.95rem;
+            padding: 0.2rem 0;
+        }
+
+        @media (max-width: 600px) {
+            .game-wrapper {
+                padding: 1.2rem;
+                border-radius: 2rem;
+            }
+            .game-title {
+                font-size: 1.4rem;
+            }
+            .score-board {
+                padding: 0.2rem 0.8rem;
+            }
+            .btn {
+                padding: 0.4rem 1rem;
+                font-size: 0.8rem;
+            }
+            .key-hint {
+                font-size: 0.7rem;
+                padding: 0.2rem 0.8rem;
+            }
+        }
+    </style>
 </head>
 <body>
-  <div id="info">
-    <h1>🌌 MILKY WAY · WORMHOLES · BLACK HOLES</h1>
-    <span>✦ interactive 3D</span>
-  </div>
-  <div id="controls-hint">🪐 drag to rotate · scroll to zoom</div>
+    <div class="game-wrapper">
+        <!-- header -->
+        <div class="game-header">
+            <div class="game-title">
+                <i class="fas fa-bicycle"></i> Cycle Rush
+            </div>
+            <div class="score-board">
+                <span><i class="fas fa-star" style="color: #ffb347;"></i> Score</span>
+                <span class="value" id="scoreDisplay">0</span>
+            </div>
+        </div>
 
-  <!-- Import Three.js and add-ons from CDN -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.126.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.126.0/examples/jsm/"
-      }
-    }
-  </script>
+        <!-- canvas -->
+        <div class="canvas-container">
+            <canvas id="gameCanvas" width="600" height="400"></canvas>
+        </div>
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+        <!-- controls -->
+        <div class="game-controls">
+            <div class="btn-group">
+                <button class="btn btn-primary" id="startBtn"><i class="fas fa-play"></i> Start</button>
+                <button class="btn btn-outline" id="resetBtn"><i class="fas fa-redo-alt"></i> Reset</button>
+            </div>
+            <div class="key-hint">
+                <span><i class="fas fa-arrow-up"></i> <kbd>↑</kbd> / <kbd>Space</kbd></span>
+                <span style="color:#7c879b;">jump</span>
+            </div>
+        </div>
 
-    // --- setup scene, camera, renderers ---
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x050510);
+        <div class="game-status" id="statusMessage">
+            <i class="fas fa-info-circle" style="color: #ffb347;"></i> Press Start or Space to jump
+        </div>
+    </div>
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(10, 6, 18);
-    camera.lookAt(0, 0, 0);
+    <script>
+        (function() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const statusMsg = document.getElementById('statusMessage');
 
-    // WebGL renderer
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = false; // not using shadows for performance
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    document.body.appendChild(renderer.domElement);
+            // ---- game dimensions ----
+            const W = 600, H = 400;
+            const GROUND_Y = 330;        // y position of ground
+            const PLAYER_WIDTH = 30;
+            const PLAYER_HEIGHT = 30;
 
-    // CSS2 renderer for labels
-    const labelRenderer = new CSS2DRenderer();
-    labelRenderer.setSize(window.innerWidth, window.innerHeight);
-    labelRenderer.domElement.style.position = 'absolute';
-    labelRenderer.domElement.style.top = '0px';
-    labelRenderer.domElement.style.left = '0px';
-    labelRenderer.domElement.style.pointerEvents = 'none'; // allow click-through to orbit controls
-    document.body.appendChild(labelRenderer.domElement);
+            // ---- player (cycle) ----
+            const player = {
+                x: 80,
+                y: GROUND_Y - PLAYER_HEIGHT,
+                width: PLAYER_WIDTH,
+                height: PLAYER_HEIGHT,
+                vy: 0,
+                gravity: 0.6,
+                jumpPower: -10,
+                grounded: true
+            };
 
-    // --- controls ---
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.5;
-    controls.enableZoom = true;
-    controls.rotateSpeed = 0.8;
-    controls.target.set(0, 0, 0);
-    controls.maxPolarAngle = Math.PI / 2.4;
-    controls.minDistance = 4;
-    controls.maxDistance = 35;
+            // ---- obstacles ----
+            let obstacles = [];
+            const OBSTACLE_WIDTH = 22;
+            const OBSTACLE_HEIGHT = 28;
+            const MIN_OBSTACLE_Y = GROUND_Y - OBSTACLE_HEIGHT; // obstacles sit on ground
 
-    // --- lighting --- (colorful, dramatic)
-    const ambientLight = new THREE.AmbientLight(0x404066, 0.6);
-    scene.add(ambientLight);
+            // ---- game state ----
+            let score = 0;
+            let gameActive = false;
+            let frameId = null;
+            let spawnCounter = 0;
+            const SPAWN_RATE = 45;        // frames between spawns
+            const BASE_SPEED = 4.5;
 
-    const mainLight = new THREE.PointLight(0xffcc88, 1.2, 0, 0);
-    mainLight.position.set(5, 8, 7);
-    scene.add(mainLight);
+            // ---- helpers ----
+            function resetGame() {
+                // reset player
+                player.y = GROUND_Y - PLAYER_HEIGHT;
+                player.vy = 0;
+                player.grounded = true;
+                obstacles = [];
+                score = 0;
+                spawnCounter = 0;
+                updateScore();
+                statusMsg.innerHTML = `<i class="fas fa-flag" style="color: #ffb347;"></i> Game reset. Press Start to play.`;
+                gameActive = false;
+                if (frameId) {
+                    cancelAnimationFrame(frameId);
+                    frameId = null;
+                }
+                draw();
+            }
 
-    const backLight = new THREE.PointLight(0x4488ff, 0.8);
-    backLight.position.set(-6, -2, -10);
-    scene.add(backLight);
+            function updateScore() {
+                scoreDisplay.textContent = Math.floor(score);
+            }
 
-    const rimLight = new THREE.PointLight(0xff66aa, 0.6);
-    rimLight.position.set(4, -3, 8);
-    scene.add(rimLight);
+            // ---- collision detection (AABB) ----
+            function checkCollision(rect1, rect2) {
+                return rect1.x < rect2.x + rect2.w &&
+                    rect1.x + rect1.w > rect2.x &&
+                    rect1.y < rect2.y + rect2.h &&
+                    rect1.y + rect1.h > rect2.y;
+            }
 
-    const fillLight = new THREE.DirectionalLight(0x88aaff, 0.5);
-    fillLight.position.set(-2, 1, 4);
-    scene.add(fillLight);
+            // ---- jump ----
+            function jump() {
+                if (!gameActive) {
+                    // if game not active, start it
+                    startGame();
+                    return;
+                }
+                if (player.grounded) {
+                    player.vy = player.jumpPower;
+                    player.grounded = false;
+                }
+            }
 
-    // extra colorful glints
-    const colorLight1 = new THREE.PointLight(0xffaa44, 0.5);
-    colorLight1.position.set(10, 5, 5);
-    scene.add(colorLight1);
-    const colorLight2 = new THREE.PointLight(0x44ffaa, 0.4);
-    colorLight2.position.set(-8, 3, 8);
-    scene.add(colorLight2);
+            // ---- start game ----
+            function startGame() {
+                if (gameActive) return;
+                // reset everything for fresh start
+                resetGame();
+                gameActive = true;
+                statusMsg.innerHTML = `<i class="fas fa-play" style="color: #4caf50;"></i> Game running! Jump to avoid obstacles.`;
+                if (frameId) cancelAnimationFrame(frameId);
+                gameLoop();
+            }
 
-    // --- helper to create a label ---
-    function createLabel(text, color = '#ffaa88', size = '16px') {
-      const div = document.createElement('div');
-      div.textContent = text;
-      div.style.color = color;
-      div.style.fontFamily = 'Segoe UI, sans-serif';
-      div.style.fontWeight = '300';
-      div.style.fontSize = size;
-      div.style.textShadow = '0 0 20px rgba(0,0,0,0.8), 0 0 10px currentColor';
-      div.style.background = 'rgba(0,0,0,0.3)';
-      div.style.backdropFilter = 'blur(2px)';
-      div.style.padding = '4px 14px';
-      div.style.borderRadius = '30px';
-      div.style.border = '1px solid rgba(255,255,255,0.1)';
-      div.style.pointerEvents = 'none';
-      return new CSS2DObject(div);
-    }
+            // ---- game loop ----
+            function gameLoop() {
+                if (!gameActive) {
+                    draw();
+                    return;
+                }
 
-    // ========== 1. MILKY WAY GALAXY (spiral with stars) ==========
-    const galaxyGroup = new THREE.Group();
+                update();
+                draw();
+                frameId = requestAnimationFrame(gameLoop);
+            }
 
-    // --- galactic plane glow (translucent disk) ---
-    const diskGeo = new THREE.CircleGeometry(7.5, 48);
-    const diskMat = new THREE.MeshPhongMaterial({
-      color: 0x2a1a4a,
-      emissive: 0x221144,
-      transparent: true,
-      opacity: 0.25,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const disk = new THREE.Mesh(diskGeo, diskMat);
-    disk.rotation.x = -Math.PI / 2;
-    disk.position.y = 0;
-    galaxyGroup.add(disk);
+            // ---- update logic ----
+            function update() {
+                if (!gameActive) return;
 
-    // --- spiral arms (particle system) ---
-    const starsCount = 12000;
-    const positions = new Float32Array(starsCount * 3);
-    const colors = new Float32Array(starsCount * 3);
+                // ----- player physics -----
+                player.vy += player.gravity;
+                player.y += player.vy;
 
-    const armCount = 4;
-    const armSpread = 0.6;
-    const radius = 6.5;
-    const coreRadius = 1.2;
-    const colorCenter = new THREE.Color(0xffaa55);
-    const colorMid = new THREE.Color(0xaaccff);
-    const colorOuter = new THREE.Color(0x88aaff);
+                // ground collision
+                if (player.y >= GROUND_Y - PLAYER_HEIGHT) {
+                    player.y = GROUND_Y - PLAYER_HEIGHT;
+                    player.vy = 0;
+                    player.grounded = true;
+                } else {
+                    player.grounded = false;
+                }
 
-    for (let i = 0; i < starsCount; i++) {
-      // spiral distribution
-      const armIndex = Math.floor(Math.random() * armCount);
-      const angleOffset = (armIndex / armCount) * Math.PI * 2;
-      
-      // radius with higher density near center
-      let r;
-      if (i < starsCount * 0.15) {
-        // core bulge
-        r = Math.pow(Math.random(), 0.6) * coreRadius * 1.8;
-      } else {
-        r = coreRadius + Math.pow(Math.random(), 0.7) * (radius - coreRadius);
-      }
-      
-      // spiral angle: radius * 1.2 + arm offset + random jitter
-      const spiralFactor = 1.8;
-      const angle = r * spiralFactor + angleOffset + (Math.random() - 0.5) * armSpread * (1 + r * 0.3);
-      
-      // add thickness (vertical)
-      const thickness = 0.25 * (1 - r / radius * 0.5);
-      const y = (Math.random() - 0.5) * thickness * 1.8;
-      
-      const x = Math.cos(angle) * r;
-      const z = Math.sin(angle) * r;
-      
-      positions[i*3] = x;
-      positions[i*3+1] = y;
-      positions[i*3+2] = z;
-      
-      // color based on radius and randomness
-      const mixFactor = Math.min(1, (r - coreRadius) / (radius - coreRadius));
-      let color;
-      if (r < coreRadius * 1.5) {
-        color = colorCenter.clone().lerp(new THREE.Color(0xff8844), Math.random() * 0.4);
-      } else {
-        color = colorMid.clone().lerp(colorOuter, mixFactor);
-        // add some random warm/cool variation
-        color.multiplyScalar(0.8 + 0.4 * Math.random());
-      }
-      // some random bright stars
-      if (Math.random() < 0.02) {
-        color.setHSL(0.08, 0.9, 0.8);
-      }
-      
-      colors[i*3] = color.r;
-      colors[i*3+1] = color.g;
-      colors[i*3+2] = color.b;
-    }
+                // ----- spawn obstacles -----
+                spawnCounter++;
+                if (spawnCounter >= SPAWN_RATE) {
+                    spawnCounter = 0;
+                    // random gap: 1 to 3 obstacles in a row? we just spawn one at a time for fairness
+                    const obs = {
+                        x: W,
+                        y: MIN_OBSTACLE_Y,
+                        w: OBSTACLE_WIDTH,
+                        h: OBSTACLE_HEIGHT,
+                    };
+                    obstacles.push(obs);
+                }
 
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    starGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    
-    const starMat = new THREE.PointsMaterial({
-      size: 0.12,
-      vertexColors: true,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      sizeAttenuation: true,
-    });
-    const stars = new THREE.Points(starGeo, starMat);
-    galaxyGroup.add(stars);
+                // ----- move obstacles & collision + score -----
+                const speed = BASE_SPEED + Math.floor(score / 300) * 0.6; // gradual increase
+                for (let i = obstacles.length - 1; i >= 0; i--) {
+                    const obs = obstacles[i];
+                    obs.x -= speed;
 
-    // --- extra bright core stars ---
-    const coreStarCount = 400;
-    const corePos = new Float32Array(coreStarCount * 3);
-    const coreCol = new Float32Array(coreStarCount * 3);
-    for (let i = 0; i < coreStarCount; i++) {
-      const r = Math.pow(Math.random(), 0.5) * 1.5;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.random() * Math.PI * 2;
-      const x = Math.cos(theta) * r * 0.8;
-      const z = Math.sin(theta) * r * 0.8;
-      const y = (Math.random() - 0.5) * 0.6;
-      corePos[i*3] = x;
-      corePos[i*3+1] = y;
-      corePos[i*3+2] = z;
-      const c = new THREE.Color(0xffaa44).lerp(new THREE.Color(0xff8833), Math.random());
-      coreCol[i*3] = c.r;
-      coreCol[i*3+1] = c.g;
-      coreCol[i*3+2] = c.b;
-    }
-    const coreGeo = new THREE.BufferGeometry();
-    coreGeo.setAttribute('position', new THREE.BufferAttribute(corePos, 3));
-    coreGeo.setAttribute('color', new THREE.BufferAttribute(coreCol, 3));
-    const coreMat = new THREE.PointsMaterial({
-      size: 0.25,
-      vertexColors: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      sizeAttenuation: true,
-    });
-    const coreStars = new THREE.Points(coreGeo, coreMat);
-    galaxyGroup.add(coreStars);
+                    // if obstacle passed player (x + w < player.x) → increase score
+                    if (obs.x + obs.w < player.x && !obs.scored) {
+                        obs.scored = true;
+                        score += 10;
+                        updateScore();
+                    }
 
-    scene.add(galaxyGroup);
+                    // remove if off screen
+                    if (obs.x + obs.w < 0) {
+                        obstacles.splice(i, 1);
+                        continue;
+                    }
 
-    // ========== 2. WORMHOLES (colorful glowing rings) ==========
-    function createWormhole(pos, color1, color2, scale = 1.0) {
-      const group = new THREE.Group();
-      
-      // main ring
-      const ringGeo = new THREE.TorusGeometry(0.9 * scale, 0.18 * scale, 32, 48);
-      const ringMat = new THREE.MeshStandardMaterial({
-        color: color1,
-        emissive: color2,
-        emissiveIntensity: 0.9,
-        roughness: 0.2,
-        metalness: 0.3,
-        transparent: true,
-        opacity: 0.95,
-      });
-      const ring = new THREE.Mesh(ringGeo, ringMat);
-      ring.rotation.x = Math.PI / 2.2;
-      ring.rotation.z = 0.5;
-      group.add(ring);
-      
-      // inner glow ring
-      const innerGeo = new THREE.TorusGeometry(0.6 * scale, 0.1 * scale, 24, 36);
-      const innerMat = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        emissive: color2,
-        emissiveIntensity: 1.2,
-        transparent: true,
-        opacity: 0.7,
-        blending: THREE.AdditiveBlending,
-      });
-      const inner = new THREE.Mesh(innerGeo, innerMat);
-      inner.rotation.x = Math.PI / 2.2;
-      inner.rotation.z = 0.5;
-      group.add(inner);
-      
-      // second ring tilted
-      const ring2Geo = new THREE.TorusGeometry(0.8 * scale, 0.08 * scale, 24, 40);
-      const ring2Mat = new THREE.MeshStandardMaterial({
-        color: color2,
-        emissive: color1,
-        emissiveIntensity: 0.6,
-        transparent: true,
-        opacity: 0.6,
-        blending: THREE.AdditiveBlending,
-      });
-      const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-      ring2.rotation.y = 0.8;
-      ring2.rotation.x = 1.0;
-      group.add(ring2);
-      
-      // small particles around wormhole
-      const particleCount = 80;
-      const partGeo = new THREE.BufferGeometry();
-      const partPos = new Float32Array(particleCount * 3);
-      for (let i = 0; i < particleCount; i++) {
-        const radius = 0.7 * scale + Math.random() * 0.5 * scale;
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.random() * Math.PI * 2;
-        partPos[i*3] = Math.cos(theta) * Math.sin(phi) * radius;
-        partPos[i*3+1] = Math.sin(theta) * Math.sin(phi) * radius * 0.6;
-        partPos[i*3+2] = Math.cos(phi) * radius;
-      }
-      partGeo.setAttribute('position', new THREE.BufferAttribute(partPos, 3));
-      const partMat = new THREE.PointsMaterial({
-        color: color2,
-        size: 0.08 * scale,
-        blending: THREE.AdditiveBlending,
-        transparent: true,
-        depthWrite: false,
-      });
-      const particles = new THREE.Points(partGeo, partMat);
-      group.add(particles);
-      
-      group.position.copy(pos);
-      return group;
-    }
+                    // collision detection (only if game active)
+                    if (gameActive) {
+                        const playerRect = {
+                            x: player.x,
+                            y: player.y,
+                            w: player.width,
+                            h: player.height
+                        };
+                        const obsRect = {
+                            x: obs.x,
+                            y: obs.y,
+                            w: obs.w,
+                            h: obs.h
+                        };
+                        if (checkCollision(playerRect, obsRect)) {
+                            // GAME OVER
+                            gameActive = false;
+                            statusMsg.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: #f44336;"></i> Game Over! Score: ${Math.floor(score)}. Press Start to retry.`;
+                            if (frameId) {
+                                cancelAnimationFrame(frameId);
+                                frameId = null;
+                            }
+                            draw();  // final draw with collision
+                            return;
+                        }
+                    }
+                }
 
-    // place wormholes at strategic positions
-    const wormhole1 = createWormhole(
-      new THREE.Vector3(3.2, 0.4, 2.8),
-      0xff66aa, 0xaa44ff, 0.9
-    );
-    scene.add(wormhole1);
+                // update score gradually for surviving (small bonus)
+                score += 0.1;
+                updateScore();
+            }
 
-    const wormhole2 = createWormhole(
-      new THREE.Vector3(-3.5, -0.6, -2.2),
-      0x44ddff, 0x44ffaa, 0.8
-    );
-    scene.add(wormhole2);
+            // ---- drawing ----
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
 
-    const wormhole3 = createWormhole(
-      new THREE.Vector3(-1.8, 1.2, -4.5),
-      0xffaa44, 0xff44aa, 0.7
-    );
-    scene.add(wormhole3);
+                // sky gradient
+                const grad = ctx.createLinearGradient(0, 0, 0, H);
+                grad.addColorStop(0, '#1a2533');
+                grad.addColorStop(1, '#2d3e4f');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
 
-    // ========== 3. BLACK HOLES (with accretion disk and glow) ==========
-    function createBlackHole(pos, scale = 1.0) {
-      const group = new THREE.Group();
-      
-      // dark sphere (event horizon)
-      const sphereGeo = new THREE.SphereGeometry(0.7 * scale, 32, 32);
-      const sphereMat = new THREE.MeshStandardMaterial({
-        color: 0x000000,
-        emissive: 0x220033,
-        emissiveIntensity: 0.3,
-        roughness: 0.1,
-        metalness: 0.9,
-      });
-      const sphere = new THREE.Mesh(sphereGeo, sphereMat);
-      group.add(sphere);
-      
-      // accretion disk (glowing ring)
-      const diskRingGeo = new THREE.TorusGeometry(1.2 * scale, 0.25 * scale, 24, 48);
-      const diskRingMat = new THREE.MeshStandardMaterial({
-        color: 0xff8844,
-        emissive: 0xff5500,
-        emissiveIntensity: 0.9,
-        transparent: true,
-        opacity: 0.8,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-      });
-      const diskRing = new THREE.Mesh(diskRingGeo, diskRingMat);
-      diskRing.rotation.x = Math.PI / 2.6;
-      diskRing.rotation.z = 0.3;
-      group.add(diskRing);
-      
-      // inner hot ring
-      const innerRingGeo = new THREE.TorusGeometry(0.9 * scale, 0.12 * scale, 20, 36);
-      const innerRingMat = new THREE.MeshStandardMaterial({
-        color: 0xffaa66,
-        emissive: 0xff8844,
-        emissiveIntensity: 1.5,
-        transparent: true,
-        opacity: 0.9,
-        blending: THREE.AdditiveBlending,
-      });
-      const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
-      innerRing.rotation.x = Math.PI / 2.6;
-      innerRing.rotation.z = 0.3;
-      group.add(innerRing);
-      
-      // outer faint glow
-      const glowGeo = new THREE.SphereGeometry(1.5 * scale, 24, 24);
-      const glowMat = new THREE.MeshBasicMaterial({
-        color: 0x8844ff,
-        transparent: true,
-        opacity: 0.15,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      const glow = new THREE.Mesh(glowGeo, glowMat);
-      group.add(glow);
-      
-      // tiny particles orbiting
-      const partCount = 120;
-      const partGeo = new THREE.BufferGeometry();
-      const partPos = new Float32Array(partCount * 3);
-      for (let i = 0; i < partCount; i++) {
-        const radius = 1.1 * scale + Math.random() * 0.8 * scale;
-        const angle = Math.random() * Math.PI * 2;
-        const yOffset = (Math.random() - 0.5) * 0.3 * scale;
-        partPos[i*3] = Math.cos(angle) * radius;
-        partPos[i*3+1] = Math.sin(angle) * radius * 0.3 + yOffset;
-        partPos[i*3+2] = Math.sin(angle) * radius * 0.2;
-      }
-      partGeo.setAttribute('position', new THREE.BufferAttribute(partPos, 3));
-      const partMat = new THREE.PointsMaterial({
-        color: 0xffaa44,
-        size: 0.08 * scale,
-        blending: THREE.AdditiveBlending,
-        transparent: true,
-      });
-      const particles = new THREE.Points(partGeo, partMat);
-      group.add(particles);
-      
-      group.position.copy(pos);
-      return group;
-    }
+                // distant hills
+                ctx.fillStyle = '#2f4055';
+                ctx.beginPath();
+                ctx.ellipse(100, 300, 200, 60, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#3a4d64';
+                ctx.beginPath();
+                ctx.ellipse(450, 280, 250, 70, 0, 0, Math.PI * 2);
+                ctx.fill();
 
-    const bh1 = createBlackHole(new THREE.Vector3(0.8, -0.9, 3.8), 0.9);
-    scene.add(bh1);
+                // ground
+                ctx.fillStyle = '#28323f';
+                ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+                // grass strip
+                ctx.fillStyle = '#3f5a3a';
+                ctx.fillRect(0, GROUND_Y - 3, W, 6);
+                // road line
+                ctx.strokeStyle = '#ffb34760';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([14, 18]);
+                ctx.beginPath();
+                ctx.moveTo(0, GROUND_Y + 16);
+                ctx.lineTo(W, GROUND_Y + 16);
+                ctx.stroke();
+                ctx.setLineDash([]);
 
-    const bh2 = createBlackHole(new THREE.Vector3(-2.2, 1.0, 2.2), 0.7);
-    scene.add(bh2);
+                // ---- draw obstacles (rocks / barriers) ----
+                obstacles.forEach(obs => {
+                    // gradient obstacle
+                    const grd = ctx.createRadialGradient(obs.x + 6, obs.y + 6, 5, obs.x + 10, obs.y + 10, 20);
+                    grd.addColorStop(0, '#b0b8c9');
+                    grd.addColorStop(1, '#4f5a6b');
+                    ctx.fillStyle = grd;
+                    ctx.shadowColor = '#00000060';
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 6);
+                    ctx.fill();
+                    // highlight
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = '#ffffff20';
+                    ctx.beginPath();
+                    ctx.roundRect(obs.x + 4, obs.y + 3, 6, 6, 4);
+                    ctx.fill();
+                });
 
-    const bh3 = createBlackHole(new THREE.Vector3(3.6, -0.3, -3.0), 0.8);
-    scene.add(bh3);
+                // ---- draw player (cycle) ----
+                const px = player.x, py = player.y;
+                // body (cycle frame)
+                ctx.shadowColor = '#00000080';
+                ctx.shadowBlur = 16;
+                // main body
+                ctx.fillStyle = '#e8c87a';
+                ctx.beginPath();
+                ctx.roundRect(px + 4, py + 6, 22, 16, 10);
+                ctx.fill();
+                // seat
+                ctx.fillStyle = '#2d1f0e';
+                ctx.beginPath();
+                ctx.roundRect(px + 12, py + 2, 12, 8, 4);
+                ctx.fill();
+                // handlebar
+                ctx.strokeStyle = '#4a3a2a';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(px + 24, py + 8);
+                ctx.lineTo(px + 30, py + 2);
+                ctx.stroke();
+                // wheels
+                ctx.shadowBlur = 18;
+                ctx.fillStyle = '#1f1f1f';
+                ctx.beginPath();
+                ctx.arc(px + 8, py + 24, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(px + 22, py + 24, 10, 0, Math.PI * 2);
+                ctx.fill();
+                // wheel rims
+                ctx.strokeStyle = '#ababab';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(px + 8, py + 24, 6, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(px + 22, py + 24, 6, 0, Math.PI * 2);
+                ctx.stroke();
+                // pedals (small)
+                ctx.fillStyle = '#a0a0a0';
+                ctx.fillRect(px + 12, py + 20, 4, 4);
+                ctx.fillRect(px + 18, py + 20, 4, 4);
+                // rider (simplified)
+                ctx.fillStyle = '#4a6a8a';
+                ctx.beginPath();
+                ctx.arc(px + 20, py + 4, 8, 0, Math.PI * 2);
+                ctx.fill();
+                // helmet
+                ctx.fillStyle = '#d94f14';
+                ctx.beginPath();
+                ctx.arc(px + 20, py + 2, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
 
-    // ========== LABELS ==========
-    const labelMilky = createLabel('🌌 Milky Way', '#ffcc88', '18px');
-    labelMilky.position.set(0, 2.2, 0);
-    scene.add(labelMilky);
+                // score on canvas
+                ctx.fillStyle = '#d0d9e6';
+                ctx.font = 'bold 16px "Segoe UI", sans-serif';
+                ctx.fillText('🏁 ' + Math.floor(score), 20, 40);
 
-    const labelWorm1 = createLabel('🌀 Wormhole', '#ff88dd', '14px');
-    labelWorm1.position.set(3.2, 1.4, 2.8);
-    scene.add(labelWorm1);
+                if (!gameActive && obstacles.length === 0 && score === 0) {
+                    ctx.fillStyle = '#b0bac9';
+                    ctx.font = '20px "Segoe UI", sans-serif';
+                    ctx.fillText('Press Start  or  Space', 190, 180);
+                }
+            }
 
-    const labelWorm2 = createLabel('🌀 Wormhole', '#88ddff', '14px');
-    labelWorm2.position.set(-3.5, 0.3, -2.2);
-    scene.add(labelWorm2);
+            // helper: roundRect
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.moveTo(x + r, y);
+                this.lineTo(x + w - r, y);
+                this.quadraticCurveTo(x + w, y, x + w, y + r);
+                this.lineTo(x + w, y + h - r);
+                this.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                this.lineTo(x + r, y + h);
+                this.quadraticCurveTo(x, y + h, x, y + h - r);
+                this.lineTo(x, y + r);
+                this.quadraticCurveTo(x, y, x + r, y);
+                this.closePath();
+                return this;
+            };
 
-    const labelBH1 = createLabel('⚫ Black Hole', '#ff8844', '14px');
-    labelBH1.position.set(0.8, -1.8, 3.8);
-    scene.add(labelBH1);
+            // ---- event listeners ----
+            document.addEventListener('keydown', (e) => {
+                if (e.key === ' ' || e.key === 'Space' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    jump();
+                }
+                if (e.key === 'r' || e.key === 'R') {
+                    resetGame();
+                }
+            });
 
-    const labelBH2 = createLabel('⚫ Black Hole', '#ff8844', '14px');
-    labelBH2.position.set(-2.2, 1.9, 2.2);
-    scene.add(labelBH2);
+            // touch / click on canvas also triggers jump
+            canvas.addEventListener('click', () => {
+                jump();
+            });
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                jump();
+            });
 
-    // ========== BACKGROUND STARS (distant) ==========
-    const distantStarsGeo = new THREE.BufferGeometry();
-    const distantCount = 3000;
-    const dPos = new Float32Array(distantCount * 3);
-    for (let i = 0; i < distantCount; i++) {
-      const r = 30 + Math.random() * 70;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      dPos[i*3] = Math.sin(phi) * Math.cos(theta) * r;
-      dPos[i*3+1] = Math.sin(phi) * Math.sin(theta) * r * 0.4;
-      dPos[i*3+2] = Math.cos(phi) * r;
-    }
-    distantStarsGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
-    const dMat = new THREE.PointsMaterial({
-      color: 0x88aadd,
-      size: 0.15,
-      transparent: true,
-      opacity: 0.6,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const distantStars = new THREE.Points(distantStarsGeo, dMat);
-    scene.add(distantStars);
+            document.getElementById('startBtn').addEventListener('click', startGame);
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
 
-    // ========== ANIMATION LOOP ==========
-    let time = 0;
-    function animate() {
-      requestAnimationFrame(animate);
-      time += 0.005;
-      
-      // rotate galaxy slowly
-      galaxyGroup.rotation.y += 0.0003;
-      
-      // animate wormholes: rotate rings and pulse
-      [wormhole1, wormhole2, wormhole3].forEach((w, index) => {
-        w.rotation.y += 0.005 * (index + 1);
-        w.rotation.x = Math.sin(time * 0.5 + index) * 0.1;
-        const scale = 1 + Math.sin(time * 1.2 + index * 1.5) * 0.04;
-        w.scale.set(scale, scale, scale);
-      });
-      
-      // animate black holes: rotate disk and pulse glow
-      [bh1, bh2, bh3].forEach((bh, i) => {
-        bh.children.forEach(child => {
-          if (child.isMesh && child.geometry.type === 'TorusGeometry') {
-            child.rotation.z += 0.01 * (i + 0.5);
-          }
-        });
-        const pulse = 1 + Math.sin(time * 0.7 + i * 2) * 0.03;
-        bh.scale.set(pulse, pulse, pulse);
-      });
-      
-      // auto-rotate if enabled
-      controls.update();
-      
-      // render
-      renderer.render(scene, camera);
-      labelRenderer.render(scene, camera);
-    }
-    animate();
+            // ---- init ----
+            resetGame();
+            draw();
 
-    // ========== RESIZE HANDLER ==========
-    window.addEventListener('resize', onWindowResize, false);
-    function onWindowResize() {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      labelRenderer.setSize(window.innerWidth, window.innerHeight);
-    }
+            // cleanup frame on page unload
+            window.addEventListener('beforeunload', function() {
+                if (frameId) cancelAnimationFrame(frameId);
+            });
 
-    // toggle autoRotate on user interaction?
-    renderer.domElement.addEventListener('mousedown', () => {
-      controls.autoRotate = false;
-    });
-    renderer.domElement.addEventListener('mouseup', () => {
-      setTimeout(() => { controls.autoRotate = true; }, 3000);
-    });
-    // touch support
-    renderer.domElement.addEventListener('touchstart', () => {
-      controls.autoRotate = false;
-    });
-    renderer.domElement.addEventListener('touchend', () => {
-      setTimeout(() => { controls.autoRotate = true; }, 3000);
-    });
-
-    console.log('🌌 Milky Way, Wormholes & Black Holes — enjoy!');
-  </script>
+        })();
+    </script>
 </body>
 </html>
