@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Milky Way • Wormholes • Black Holes</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #0a0a1a;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    #info {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: rgba(255, 255, 255, 0.7);
+      background: rgba(10, 10, 30, 0.6);
+      backdrop-filter: blur(4px);
+      padding: 12px 24px;
+      border-radius: 40px;
+      border-left: 4px solid #ffaa44;
+      box-shadow: 0 0 40px rgba(255, 170, 68, 0.2);
+      pointer-events: none;
+      z-index: 10;
+      font-weight: 300;
+      letter-spacing: 1px;
+    }
+    #info h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 400;
+      background: linear-gradient(135deg, #f9d976, #f39c6d, #b85b9e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 30px rgba(255, 200, 100, 0.3);
+    }
+    #info span {
+      font-size: 0.9rem;
+      color: #aac8ff;
+      -webkit-text-fill-color: #aac8ff;
+      background: none;
+      margin-left: 12px;
+    }
+    #controls-hint {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(200, 220, 255, 0.4);
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      letter-spacing: 1px;
+      z-index: 10;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    @media (max-width: 600px) {
+      #info { top: 12px; left: 12px; padding: 8px 16px; }
+      #info h1 { font-size: 1.2rem; }
+      #info span { font-size: 0.7rem; margin-left: 6px; }
+      #controls-hint { bottom: 16px; font-size: 0.6rem; padding: 4px 12px; }
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="info">
+    <h1>🌌 MILKY WAY · WORMHOLES · BLACK HOLES</h1>
+    <span>✦ interactive 3D</span>
+  </div>
+  <div id="controls-hint">🪐 drag to rotate · scroll to zoom</div>
+
+  <!-- Import Three.js and add-ons from CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.126.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.126.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+    // --- setup scene, camera, renderers ---
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050510);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(10, 6, 18);
+    camera.lookAt(0, 0, 0);
+
+    // WebGL renderer
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = false; // not using shadows for performance
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    // CSS2 renderer for labels
+    const labelRenderer = new CSS2DRenderer();
+    labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    labelRenderer.domElement.style.position = 'absolute';
+    labelRenderer.domElement.style.top = '0px';
+    labelRenderer.domElement.style.left = '0px';
+    labelRenderer.domElement.style.pointerEvents = 'none'; // allow click-through to orbit controls
+    document.body.appendChild(labelRenderer.domElement);
+
+    // --- controls ---
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.5;
+    controls.enableZoom = true;
+    controls.rotateSpeed = 0.8;
+    controls.target.set(0, 0, 0);
+    controls.maxPolarAngle = Math.PI / 2.4;
+    controls.minDistance = 4;
+    controls.maxDistance = 35;
+
+    // --- lighting --- (colorful, dramatic)
+    const ambientLight = new THREE.AmbientLight(0x404066, 0.6);
+    scene.add(ambientLight);
+
+    const mainLight = new THREE.PointLight(0xffcc88, 1.2, 0, 0);
+    mainLight.position.set(5, 8, 7);
+    scene.add(mainLight);
+
+    const backLight = new THREE.PointLight(0x4488ff, 0.8);
+    backLight.position.set(-6, -2, -10);
+    scene.add(backLight);
+
+    const rimLight = new THREE.PointLight(0xff66aa, 0.6);
+    rimLight.position.set(4, -3, 8);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0x88aaff, 0.5);
+    fillLight.position.set(-2, 1, 4);
+    scene.add(fillLight);
+
+    // extra colorful glints
+    const colorLight1 = new THREE.PointLight(0xffaa44, 0.5);
+    colorLight1.position.set(10, 5, 5);
+    scene.add(colorLight1);
+    const colorLight2 = new THREE.PointLight(0x44ffaa, 0.4);
+    colorLight2.position.set(-8, 3, 8);
+    scene.add(colorLight2);
+
+    // --- helper to create a label ---
+    function createLabel(text, color = '#ffaa88', size = '16px') {
+      const div = document.createElement('div');
+      div.textContent = text;
+      div.style.color = color;
+      div.style.fontFamily = 'Segoe UI, sans-serif';
+      div.style.fontWeight = '300';
+      div.style.fontSize = size;
+      div.style.textShadow = '0 0 20px rgba(0,0,0,0.8), 0 0 10px currentColor';
+      div.style.background = 'rgba(0,0,0,0.3)';
+      div.style.backdropFilter = 'blur(2px)';
+      div.style.padding = '4px 14px';
+      div.style.borderRadius = '30px';
+      div.style.border = '1px solid rgba(255,255,255,0.1)';
+      div.style.pointerEvents = 'none';
+      return new CSS2DObject(div);
+    }
+
+    // ========== 1. MILKY WAY GALAXY (spiral with stars) ==========
+    const galaxyGroup = new THREE.Group();
+
+    // --- galactic plane glow (translucent disk) ---
+    const diskGeo = new THREE.CircleGeometry(7.5, 48);
+    const diskMat = new THREE.MeshPhongMaterial({
+      color: 0x2a1a4a,
+      emissive: 0x221144,
+      transparent: true,
+      opacity: 0.25,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const disk = new THREE.Mesh(diskGeo, diskMat);
+    disk.rotation.x = -Math.PI / 2;
+    disk.position.y = 0;
+    galaxyGroup.add(disk);
+
+    // --- spiral arms (particle system) ---
+    const starsCount = 12000;
+    const positions = new Float32Array(starsCount * 3);
+    const colors = new Float32Array(starsCount * 3);
+
+    const armCount = 4;
+    const armSpread = 0.6;
+    const radius = 6.5;
+    const coreRadius = 1.2;
+    const colorCenter = new THREE.Color(0xffaa55);
+    const colorMid = new THREE.Color(0xaaccff);
+    const colorOuter = new THREE.Color(0x88aaff);
+
+    for (let i = 0; i < starsCount; i++) {
+      // spiral distribution
+      const armIndex = Math.floor(Math.random() * armCount);
+      const angleOffset = (armIndex / armCount) * Math.PI * 2;
+      
+      // radius with higher density near center
+      let r;
+      if (i < starsCount * 0.15) {
+        // core bulge
+        r = Math.pow(Math.random(), 0.6) * coreRadius * 1.8;
+      } else {
+        r = coreRadius + Math.pow(Math.random(), 0.7) * (radius - coreRadius);
+      }
+      
+      // spiral angle: radius * 1.2 + arm offset + random jitter
+      const spiralFactor = 1.8;
+      const angle = r * spiralFactor + angleOffset + (Math.random() - 0.5) * armSpread * (1 + r * 0.3);
+      
+      // add thickness (vertical)
+      const thickness = 0.25 * (1 - r / radius * 0.5);
+      const y = (Math.random() - 0.5) * thickness * 1.8;
+      
+      const x = Math.cos(angle) * r;
+      const z = Math.sin(angle) * r;
+      
+      positions[i*3] = x;
+      positions[i*3+1] = y;
+      positions[i*3+2] = z;
+      
+      // color based on radius and randomness
+      const mixFactor = Math.min(1, (r - coreRadius) / (radius - coreRadius));
+      let color;
+      if (r < coreRadius * 1.5) {
+        color = colorCenter.clone().lerp(new THREE.Color(0xff8844), Math.random() * 0.4);
+      } else {
+        color = colorMid.clone().lerp(colorOuter, mixFactor);
+        // add some random warm/cool variation
+        color.multiplyScalar(0.8 + 0.4 * Math.random());
+      }
+      // some random bright stars
+      if (Math.random() < 0.02) {
+        color.setHSL(0.08, 0.9, 0.8);
+      }
+      
+      colors[i*3] = color.r;
+      colors[i*3+1] = color.g;
+      colors[i*3+2] = color.b;
+    }
+
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    
+    const starMat = new THREE.PointsMaterial({
+      size: 0.12,
+      vertexColors: true,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+    const stars = new THREE.Points(starGeo, starMat);
+    galaxyGroup.add(stars);
+
+    // --- extra bright core stars ---
+    const coreStarCount = 400;
+    const corePos = new Float32Array(coreStarCount * 3);
+    const coreCol = new Float32Array(coreStarCount * 3);
+    for (let i = 0; i < coreStarCount; i++) {
+      const r = Math.pow(Math.random(), 0.5) * 1.5;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * Math.PI * 2;
+      const x = Math.cos(theta) * r * 0.8;
+      const z = Math.sin(theta) * r * 0.8;
+      const y = (Math.random() - 0.5) * 0.6;
+      corePos[i*3] = x;
+      corePos[i*3+1] = y;
+      corePos[i*3+2] = z;
+      const c = new THREE.Color(0xffaa44).lerp(new THREE.Color(0xff8833), Math.random());
+      coreCol[i*3] = c.r;
+      coreCol[i*3+1] = c.g;
+      coreCol[i*3+2] = c.b;
+    }
+    const coreGeo = new THREE.BufferGeometry();
+    coreGeo.setAttribute('position', new THREE.BufferAttribute(corePos, 3));
+    coreGeo.setAttribute('color', new THREE.BufferAttribute(coreCol, 3));
+    const coreMat = new THREE.PointsMaterial({
+      size: 0.25,
+      vertexColors: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+    const coreStars = new THREE.Points(coreGeo, coreMat);
+    galaxyGroup.add(coreStars);
+
+    scene.add(galaxyGroup);
+
+    // ========== 2. WORMHOLES (colorful glowing rings) ==========
+    function createWormhole(pos, color1, color2, scale = 1.0) {
+      const group = new THREE.Group();
+      
+      // main ring
+      const ringGeo = new THREE.TorusGeometry(0.9 * scale, 0.18 * scale, 32, 48);
+      const ringMat = new THREE.MeshStandardMaterial({
+        color: color1,
+        emissive: color2,
+        emissiveIntensity: 0.9,
+        roughness: 0.2,
+        metalness: 0.3,
+        transparent: true,
+        opacity: 0.95,
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI / 2.2;
+      ring.rotation.z = 0.5;
+      group.add(ring);
+      
+      // inner glow ring
+      const innerGeo = new THREE.TorusGeometry(0.6 * scale, 0.1 * scale, 24, 36);
+      const innerMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: color2,
+        emissiveIntensity: 1.2,
+        transparent: true,
+        opacity: 0.7,
+        blending: THREE.AdditiveBlending,
+      });
+      const inner = new THREE.Mesh(innerGeo, innerMat);
+      inner.rotation.x = Math.PI / 2.2;
+      inner.rotation.z = 0.5;
+      group.add(inner);
+      
+      // second ring tilted
+      const ring2Geo = new THREE.TorusGeometry(0.8 * scale, 0.08 * scale, 24, 40);
+      const ring2Mat = new THREE.MeshStandardMaterial({
+        color: color2,
+        emissive: color1,
+        emissiveIntensity: 0.6,
+        transparent: true,
+        opacity: 0.6,
+        blending: THREE.AdditiveBlending,
+      });
+      const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+      ring2.rotation.y = 0.8;
+      ring2.rotation.x = 1.0;
+      group.add(ring2);
+      
+      // small particles around wormhole
+      const particleCount = 80;
+      const partGeo = new THREE.BufferGeometry();
+      const partPos = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        const radius = 0.7 * scale + Math.random() * 0.5 * scale;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 2;
+        partPos[i*3] = Math.cos(theta) * Math.sin(phi) * radius;
+        partPos[i*3+1] = Math.sin(theta) * Math.sin(phi) * radius * 0.6;
+        partPos[i*3+2] = Math.cos(phi) * radius;
+      }
+      partGeo.setAttribute('position', new THREE.BufferAttribute(partPos, 3));
+      const partMat = new THREE.PointsMaterial({
+        color: color2,
+        size: 0.08 * scale,
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false,
+      });
+      const particles = new THREE.Points(partGeo, partMat);
+      group.add(particles);
+      
+      group.position.copy(pos);
+      return group;
+    }
+
+    // place wormholes at strategic positions
+    const wormhole1 = createWormhole(
+      new THREE.Vector3(3.2, 0.4, 2.8),
+      0xff66aa, 0xaa44ff, 0.9
+    );
+    scene.add(wormhole1);
+
+    const wormhole2 = createWormhole(
+      new THREE.Vector3(-3.5, -0.6, -2.2),
+      0x44ddff, 0x44ffaa, 0.8
+    );
+    scene.add(wormhole2);
+
+    const wormhole3 = createWormhole(
+      new THREE.Vector3(-1.8, 1.2, -4.5),
+      0xffaa44, 0xff44aa, 0.7
+    );
+    scene.add(wormhole3);
+
+    // ========== 3. BLACK HOLES (with accretion disk and glow) ==========
+    function createBlackHole(pos, scale = 1.0) {
+      const group = new THREE.Group();
+      
+      // dark sphere (event horizon)
+      const sphereGeo = new THREE.SphereGeometry(0.7 * scale, 32, 32);
+      const sphereMat = new THREE.MeshStandardMaterial({
+        color: 0x000000,
+        emissive: 0x220033,
+        emissiveIntensity: 0.3,
+        roughness: 0.1,
+        metalness: 0.9,
+      });
+      const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+      group.add(sphere);
+      
+      // accretion disk (glowing ring)
+      const diskRingGeo = new THREE.TorusGeometry(1.2 * scale, 0.25 * scale, 24, 48);
+      const diskRingMat = new THREE.MeshStandardMaterial({
+        color: 0xff8844,
+        emissive: 0xff5500,
+        emissiveIntensity: 0.9,
+        transparent: true,
+        opacity: 0.8,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+      });
+      const diskRing = new THREE.Mesh(diskRingGeo, diskRingMat);
+      diskRing.rotation.x = Math.PI / 2.6;
+      diskRing.rotation.z = 0.3;
+      group.add(diskRing);
+      
+      // inner hot ring
+      const innerRingGeo = new THREE.TorusGeometry(0.9 * scale, 0.12 * scale, 20, 36);
+      const innerRingMat = new THREE.MeshStandardMaterial({
+        color: 0xffaa66,
+        emissive: 0xff8844,
+        emissiveIntensity: 1.5,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending,
+      });
+      const innerRing = new THREE.Mesh(innerRingGeo, innerRingMat);
+      innerRing.rotation.x = Math.PI / 2.6;
+      innerRing.rotation.z = 0.3;
+      group.add(innerRing);
+      
+      // outer faint glow
+      const glowGeo = new THREE.SphereGeometry(1.5 * scale, 24, 24);
+      const glowMat = new THREE.MeshBasicMaterial({
+        color: 0x8844ff,
+        transparent: true,
+        opacity: 0.15,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const glow = new THREE.Mesh(glowGeo, glowMat);
+      group.add(glow);
+      
+      // tiny particles orbiting
+      const partCount = 120;
+      const partGeo = new THREE.BufferGeometry();
+      const partPos = new Float32Array(partCount * 3);
+      for (let i = 0; i < partCount; i++) {
+        const radius = 1.1 * scale + Math.random() * 0.8 * scale;
+        const angle = Math.random() * Math.PI * 2;
+        const yOffset = (Math.random() - 0.5) * 0.3 * scale;
+        partPos[i*3] = Math.cos(angle) * radius;
+        partPos[i*3+1] = Math.sin(angle) * radius * 0.3 + yOffset;
+        partPos[i*3+2] = Math.sin(angle) * radius * 0.2;
+      }
+      partGeo.setAttribute('position', new THREE.BufferAttribute(partPos, 3));
+      const partMat = new THREE.PointsMaterial({
+        color: 0xffaa44,
+        size: 0.08 * scale,
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+      });
+      const particles = new THREE.Points(partGeo, partMat);
+      group.add(particles);
+      
+      group.position.copy(pos);
+      return group;
+    }
+
+    const bh1 = createBlackHole(new THREE.Vector3(0.8, -0.9, 3.8), 0.9);
+    scene.add(bh1);
+
+    const bh2 = createBlackHole(new THREE.Vector3(-2.2, 1.0, 2.2), 0.7);
+    scene.add(bh2);
+
+    const bh3 = createBlackHole(new THREE.Vector3(3.6, -0.3, -3.0), 0.8);
+    scene.add(bh3);
+
+    // ========== LABELS ==========
+    const labelMilky = createLabel('🌌 Milky Way', '#ffcc88', '18px');
+    labelMilky.position.set(0, 2.2, 0);
+    scene.add(labelMilky);
+
+    const labelWorm1 = createLabel('🌀 Wormhole', '#ff88dd', '14px');
+    labelWorm1.position.set(3.2, 1.4, 2.8);
+    scene.add(labelWorm1);
+
+    const labelWorm2 = createLabel('🌀 Wormhole', '#88ddff', '14px');
+    labelWorm2.position.set(-3.5, 0.3, -2.2);
+    scene.add(labelWorm2);
+
+    const labelBH1 = createLabel('⚫ Black Hole', '#ff8844', '14px');
+    labelBH1.position.set(0.8, -1.8, 3.8);
+    scene.add(labelBH1);
+
+    const labelBH2 = createLabel('⚫ Black Hole', '#ff8844', '14px');
+    labelBH2.position.set(-2.2, 1.9, 2.2);
+    scene.add(labelBH2);
+
+    // ========== BACKGROUND STARS (distant) ==========
+    const distantStarsGeo = new THREE.BufferGeometry();
+    const distantCount = 3000;
+    const dPos = new Float32Array(distantCount * 3);
+    for (let i = 0; i < distantCount; i++) {
+      const r = 30 + Math.random() * 70;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      dPos[i*3] = Math.sin(phi) * Math.cos(theta) * r;
+      dPos[i*3+1] = Math.sin(phi) * Math.sin(theta) * r * 0.4;
+      dPos[i*3+2] = Math.cos(phi) * r;
+    }
+    distantStarsGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+    const dMat = new THREE.PointsMaterial({
+      color: 0x88aadd,
+      size: 0.15,
+      transparent: true,
+      opacity: 0.6,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const distantStars = new THREE.Points(distantStarsGeo, dMat);
+    scene.add(distantStars);
+
+    // ========== ANIMATION LOOP ==========
+    let time = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      time += 0.005;
+      
+      // rotate galaxy slowly
+      galaxyGroup.rotation.y += 0.0003;
+      
+      // animate wormholes: rotate rings and pulse
+      [wormhole1, wormhole2, wormhole3].forEach((w, index) => {
+        w.rotation.y += 0.005 * (index + 1);
+        w.rotation.x = Math.sin(time * 0.5 + index) * 0.1;
+        const scale = 1 + Math.sin(time * 1.2 + index * 1.5) * 0.04;
+        w.scale.set(scale, scale, scale);
+      });
+      
+      // animate black holes: rotate disk and pulse glow
+      [bh1, bh2, bh3].forEach((bh, i) => {
+        bh.children.forEach(child => {
+          if (child.isMesh && child.geometry.type === 'TorusGeometry') {
+            child.rotation.z += 0.01 * (i + 0.5);
+          }
+        });
+        const pulse = 1 + Math.sin(time * 0.7 + i * 2) * 0.03;
+        bh.scale.set(pulse, pulse, pulse);
+      });
+      
+      // auto-rotate if enabled
+      controls.update();
+      
+      // render
+      renderer.render(scene, camera);
+      labelRenderer.render(scene, camera);
+    }
+    animate();
+
+    // ========== RESIZE HANDLER ==========
+    window.addEventListener('resize', onWindowResize, false);
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // toggle autoRotate on user interaction?
+    renderer.domElement.addEventListener('mousedown', () => {
+      controls.autoRotate = false;
+    });
+    renderer.domElement.addEventListener('mouseup', () => {
+      setTimeout(() => { controls.autoRotate = true; }, 3000);
+    });
+    // touch support
+    renderer.domElement.addEventListener('touchstart', () => {
+      controls.autoRotate = false;
+    });
+    renderer.domElement.addEventListener('touchend', () => {
+      setTimeout(() => { controls.autoRotate = true; }, 3000);
+    });
+
+    console.log('🌌 Milky Way, Wormholes & Black Holes — enjoy!');
+  </script>
+</body>
+</html>
